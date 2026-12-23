@@ -25,5 +25,7 @@ def restore_class(data: dict) -> Any:
     """
     module = data["module"]
     class_name = data["class"]
-    module = importlib.import_module(module)
-    return getattr(module, class_name)
+    obj = importlib.import_module(module)
+    for name in class_name.split("."):
+        obj = getattr(obj, name)
+    return obj
