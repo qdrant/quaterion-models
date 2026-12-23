@@ -1,3 +1,5 @@
+import json
+
 from quaterion_models.utils import restore_class, save_class_import
 
 
@@ -18,3 +20,23 @@ def test_save_class_import():
 
     assert class_serialized["class"] == "Counter"
     assert class_serialized["module"] == "collections"
+
+
+class ClassContainer:
+    class NestedClass:
+        pass
+
+
+def test_restore_nested_class_round_trip():
+    obj = ClassContainer.NestedClass()
+    saved = json.loads(json.dumps(save_class_import(obj)))
+
+    assert restore_class(saved) is ClassContainer.NestedClass
+
+
+def test_restore_top_level_class_round_trip():
+    from collections import Counter
+
+    saved = json.loads(json.dumps(save_class_import(Counter())))
+
+    assert restore_class(saved) is Counter
